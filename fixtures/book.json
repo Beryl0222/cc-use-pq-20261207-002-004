@@ -1,0 +1,168 @@
+{
+  "edition": "local-demo",
+  "examined": [
+    {
+      "document": "city",
+      "version": 1,
+      "start": 0,
+      "end": 216,
+      "text": "一、雾岫市自2026年2月1日起正式施行\n月最低工资调整为2,160元/月；小时最低工资调整为21.50元/小时。\n加班工资不计入；夜班津贴不计入。\n二、泽桥区自2026年3月1日起正式施行\n不含泽桥港区，月最低工资调整为2,320元/月。\n三、风岭县自2026年4月1日至2026年6月30日正式施行\n月最低工资调整为2,280元/月。\n四、雾岫市自2026年2月1日起正式施行\n试用期人员全日制月最低工资调整为2,180元/月。"
+    },
+    {
+      "document": "lake-addon",
+      "version": 1,
+      "start": 0,
+      "end": 50,
+      "text": "一、泽桥区自2026年5月1日起正式施行\n非全日制小时最低工资调整为23元/小时。\n高温津贴不计入。"
+    }
+  ],
+  "labels": [
+    {
+      "label": "city-month",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 29,
+        "end": 37,
+        "text": "2,160元/月"
+      },
+      "kind": "rate",
+      "place": "mist",
+      "mode": "all",
+      "group": "general",
+      "basis": "monthly",
+      "cents": 216000
+    },
+    {
+      "label": "city-hour",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 47,
+        "end": 56,
+        "text": "21.50元/小时"
+      },
+      "kind": "rate",
+      "place": "mist",
+      "mode": "all",
+      "group": "general",
+      "basis": "hourly",
+      "cents": 2150
+    },
+    {
+      "label": "overtime",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 58,
+        "end": 62,
+        "text": "加班工资"
+      },
+      "kind": "component",
+      "place": "mist",
+      "mode": "all",
+      "group": "general",
+      "component": "overtime",
+      "treatment": "excluded"
+    },
+    {
+      "label": "night",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 66,
+        "end": 70,
+        "text": "夜班津贴"
+      },
+      "kind": "component",
+      "place": "mist",
+      "mode": "all",
+      "group": "general",
+      "component": "night-allowance",
+      "treatment": "excluded"
+    },
+    {
+      "label": "lake-month",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 111,
+        "end": 119,
+        "text": "2,320元/月"
+      },
+      "kind": "rate",
+      "place": "lake",
+      "mode": "all",
+      "group": "general",
+      "basis": "monthly",
+      "cents": 232000
+    },
+    {
+      "label": "ridge-month",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 160,
+        "end": 168,
+        "text": "2,280元/月"
+      },
+      "kind": "rate",
+      "place": "ridge",
+      "mode": "all",
+      "group": "general",
+      "basis": "monthly",
+      "cents": 228000
+    },
+    {
+      "label": "probation-month",
+      "source": {
+        "document": "city",
+        "version": 1,
+        "start": 207,
+        "end": 215,
+        "text": "2,180元/月"
+      },
+      "kind": "rate",
+      "place": "mist",
+      "mode": "full-time",
+      "group": "probation",
+      "basis": "monthly",
+      "cents": 218000
+    },
+    {
+      "label": "lake-hour",
+      "source": {
+        "document": "lake-addon",
+        "version": 1,
+        "start": 34,
+        "end": 40,
+        "text": "23元/小时"
+      },
+      "kind": "rate",
+      "place": "lake",
+      "mode": "part-time",
+      "group": "general",
+      "basis": "hourly",
+      "cents": 2300
+    },
+    {
+      "label": "lake-heat",
+      "source": {
+        "document": "lake-addon",
+        "version": 1,
+        "start": 42,
+        "end": 46,
+        "text": "高温津贴"
+      },
+      "kind": "component",
+      "place": "lake",
+      "mode": "all",
+      "group": "general",
+      "component": "heat-allowance",
+      "treatment": "excluded"
+    }
+  ],
+  "descriptions": {
+    "lake-month": "附带港区排除，不是泽桥全区。"
+  }
+}

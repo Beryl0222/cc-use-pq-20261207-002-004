@@ -1,0 +1,17 @@
+{
+  "policy": "peer-sample",
+  "minimumLabels": 9,
+  "minimumExact": true,
+  "overall": {
+    "precision": 1,
+    "recall": 1
+  },
+  "rate": {
+    "precision": 1,
+    "recall": 1
+  },
+  "component": {
+    "precision": 1,
+    "recall": 1
+  }
+}
