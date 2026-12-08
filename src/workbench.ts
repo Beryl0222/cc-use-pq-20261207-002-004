@@ -1,6 +1,7 @@
 import {buildSnapshot,readSnapshot,reviewQueue,appendReviews,sources} from './review/snapshot.js';
 import {manifest,receive} from './review/handoff.js';
 import {answer} from './resolve/decision.js';
+import {settle} from './resolve/settlement.js';
 import {analyze,compare} from './analysis/compare.js';
 import {inspection,documentDossier} from './analysis/inspection.js';
 import {assessRelease,regression} from './quality/gate.js';
@@ -19,6 +20,7 @@ export const actions={
   manifest:{files:['快照','交接筛选'],apply:([input,selection]:unknown[])=>manifest(readSnapshot(input),selection)},
   receive:{files:['快照','交接单','核对回单'],apply:([input,list,decisions]:unknown[])=>receive(readSnapshot(input),list,decisions)},
   check:{files:['快照','案例'],apply:([input,query]:unknown[])=>answer(readSnapshot(input),query)},
+  settle:{files:['快照','结算周期'],apply:([input,query]:unknown[])=>settle(readSnapshot(input),query)},
   analyze:{files:['快照','案例组'],apply:([input,cases]:unknown[])=>analyze(readSnapshot(input),cases)},
   compare:{files:['原快照','新快照','案例组'],apply:([before,after,cases]:unknown[])=>compare(readSnapshot(before),readSnapshot(after),cases)},
   calendar:{files:['快照','观察期'],apply:([input,query]:unknown[])=>calendar(readSnapshot(input),query)},

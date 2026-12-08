@@ -10,7 +10,8 @@ export type Modality='active'|'draft'|'reported'|'historical'|'unclear';
 export type Treatment='excluded'|'included';
 export type IssueCode='amount-missing'|'amount-invalid'|'date-invalid'|'scope-missing'|'scope-conflict'|
   'employment-conflict'|'treatment-conflict'|'relative-tier'|'ambiguous-boundary'|'modality-conflict'|
-  'unparsed-exception'|'mixed-fact'|'noncanonical-source'|'outside-version'|'tie'|'no-rule';
+  'unparsed-exception'|'mixed-fact'|'noncanonical-source'|'outside-version'|'tie'|'no-rule'|
+  'cap-missing'|'cap-basis-mismatch'|'cap-conflict';
 
 export interface Span {
   start:number;
@@ -20,7 +21,8 @@ export interface Span {
 export interface SourceRef {
   document:string;
   version:number;
-  role:'scope'|'date'|'amount'|'mode'|'modality'|'treatment'|'group'|'exception'|'heading'|'clause';
+  role:'scope'|'date'|'amount'|'mode'|'modality'|'treatment'|'group'|'exception'|'heading'|'clause'|
+    'condition'|'cap'|'cap-period'|'allowance';
   span:Span;
 }
 
@@ -60,7 +62,8 @@ export interface Clause {
   heading:boolean;
 }
 export interface Mention {
-  type:'area'|'date'|'amount'|'employment'|'group'|'treatment'|'modality'|'exception'|'relative';
+  type:'area'|'date'|'amount'|'employment'|'group'|'treatment'|'modality'|'exception'|'relative'|
+    'condition'|'cap-cue'|'cap-amount';
   span:Span;
   value:string;
   data?:number;
@@ -92,7 +95,16 @@ export interface Component extends SharedFact {
   component:Extra;
   treatment:Treatment;
 }
-export type Fact=Rate|Component;
+export type AllowanceTag='resident-night'|'temp-night';
+export interface AllowanceRule extends SharedFact {
+  kind:'allowance-rule';
+  component:Extra;
+  include:AllowanceTag[];
+  exclude:AllowanceTag[];
+  capCents:number;
+  capBasis:'monthly';
+}
+export type Fact=Rate|Component|AllowanceRule;
 export interface Finding {
   code:IssueCode;
   document:string;
@@ -150,4 +162,67 @@ export interface Answer {
     component:Extra;
     result:Alternatives<Component>;
   }>;
+}
+
+export type WageStatus='included'|'over-cap'|'partly-capped'|'excluded-condition'|
+  'excluded-treatment'|'before-effective'|'unconfirmed'|'no-rule';
+export interface WageLine {
+  id:string;
+  component:Extra;
+  tag:AllowanceTag;
+  serviceDate:string;
+  cents:number;
+  order:number;
+}
+export interface SettlementQuery {
+  area:string;
+  mode:Exclude<Employment,'all'>;
+  group:WorkerGroup;
+  cycleFrom:string;
+  cycleUntil:string;
+  lines:WageLine[];
+}
+export interface CapBucket {
+  rule:string;
+  component:Extra;
+  period:string;
+  capCents:number;
+  usedCents:number;
+  remainingCents:number;
+  exhausted:boolean;
+  lineIds:string[];
+}
+export interface RuleConflict {
+  component:Extra;
+  rules:string[];
+  caps:number[];
+  evidence:SourceRef[][];
+  lineIds:string[];
+}
+export interface SettledLine {
+  id:string;
+  component:Extra;
+  tag:AllowanceTag;
+  serviceDate:string;
+  order:number;
+  grossCents:number;
+  includedCents:number;
+  overCapCents:number;
+  excludedCents:number;
+  unconfirmedCents:number;
+  status:WageStatus;
+  rule:string|null;
+  capBucket:string|null;
+  reasons:string[];
+  evidence:SourceRef[];
+}
+export interface Settlement {
+  subject:Omit<SettlementQuery,'lines'>;
+  fingerprint:string;
+  status:'confirmed'|'unconfirmed';
+  lines:SettledLine[];
+  buckets:CapBucket[];
+  conflicts:RuleConflict[];
+  doubts:Array<{code:IssueCode;explanation:string;lineIds:string[];evidence:SourceRef[]}>;
+  totals:{includedCents:number;overCapCents:number;excludedCents:number;unconfirmedCents:number};
 }

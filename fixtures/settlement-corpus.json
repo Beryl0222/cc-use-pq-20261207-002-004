@@ -1,0 +1,85 @@
+{
+  "edition": "settlement-demo",
+  "districts": [
+    {
+      "id": "mist",
+      "label": "雾岫市",
+      "aliases": [
+        "雾岫"
+      ],
+      "parent": null
+    },
+    {
+      "id": "lake",
+      "label": "泽桥区",
+      "aliases": [
+        "泽桥"
+      ],
+      "parent": "mist"
+    },
+    {
+      "id": "yard",
+      "label": "泽桥港区",
+      "aliases": [
+        "泽桥港"
+      ],
+      "parent": "lake"
+    }
+  ],
+  "documents": [
+    {
+      "id": "city-night",
+      "version": 1,
+      "authority": "雾岫市人社局",
+      "kind": "notice",
+      "published": "2026-06-05",
+      "area": "mist",
+      "text": "一、雾岫市自2026年6月15日起正式施行\n常驻夜班岗位的夜班津贴固定补助可计入，每月以500元为限；临时顶班另发的夜班津贴不计入。"
+    },
+    {
+      "id": "old-night",
+      "version": 1,
+      "authority": "雾岫市工资资料组",
+      "kind": "notice",
+      "published": "2026-01-12",
+      "area": "mist",
+      "text": "一、雾岫市自2026年2月1日起正式施行\n夜班津贴不计入。"
+    },
+    {
+      "id": "vague-night",
+      "version": 1,
+      "authority": "雾岫市夜班事务室",
+      "kind": "notice",
+      "published": "2026-06-08",
+      "area": "lake",
+      "text": "一、泽桥区自2026年6月20日起正式施行\n常驻夜班岗位的夜班津贴固定补助按上限计入。"
+    },
+    {
+      "id": "rival-night-a",
+      "version": 1,
+      "authority": "泽桥港区协调组甲",
+      "kind": "notice",
+      "published": "2026-06-10",
+      "area": "yard",
+      "text": "一、泽桥港区自2026年6月15日起正式施行\n常驻夜班岗位的夜班津贴固定补助可计入，每月以400元为限。"
+    },
+    {
+      "id": "rival-night-b",
+      "version": 1,
+      "authority": "泽桥港区协调组乙",
+      "kind": "notice",
+      "published": "2026-06-11",
+      "area": "yard",
+      "text": "一、泽桥港区自2026年6月15日起正式施行\n常驻夜班岗位的夜班津贴固定补助可计入，每月以600元为限。"
+    },
+    {
+      "id": "overtime-note",
+      "version": 1,
+      "authority": "雾岫市人社局",
+      "kind": "notice",
+      "published": "2026-01-12",
+      "area": "mist",
+      "text": "一、雾岫市自2026年2月1日起正式施行\n加班工资不计入。"
+    }
+  ]
+}

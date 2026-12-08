@@ -21,8 +21,13 @@ const lexicon:ReadonlyArray<readonly [Mention['type'],string,RegExp]>=[
   ['modality','unclear',/未获批准|尚未生效|暂不施行|不调整为|未定为|取消执行|停止执行/g],
   ['exception','omit',/不含(?=[\u3400-\u9fff])|除外|除[^。；，,]{1,24}外/g],
   ['exception','guard',/另行规定|视情况|除非|但书|参照另文|特殊情形|另有约定|仅当|符合条件者/g],
-  ['relative','tier',/按[一二三四五六七八九十\d]+档|同上|同前|上浮|下调|与上年持平|分别|前述标准/g]
+  ['relative','tier',/按[一二三四五六七八九十\d]+档|同上|同前|上浮|下调|与上年持平|分别|前述标准/g],
+  ['condition','resident-night',/常驻夜班岗位|固定夜班岗位|常驻夜班(?:人员|职工)?/g],
+  ['condition','temp-night',/临时顶班|临时替班|顶班(?:人员|职工)?/g],
+  ['exception','temp-night',/临时顶班|临时替班/g]
 ];
+const capCuePattern=/每(?:月|个自然月)(?=[^。；;]{0,20}(?:为限|上限|封顶|不超过|限额))|按(?:月|自然月)(?=[^。；;]{0,12}(?:限额|上限|封顶))/g;
+const capAmountPattern=/(?<![\d.,+-])([+-]?(?:\d[\d,]*\d|\d)(?:\.\d+)?)(\s*)元(?![^。；;，,]{0,6}(?:\/\s*小时))(?=[^。；;]{0,16}(?:为限|上限|封顶|限额|不超过))/g;
 const datePattern=/20\d\d(?:年\d{1,2}月\d{1,2}日|[.-]\d{1,2}[.-]\d{1,2})(?!\d)/g;
 const amountPattern=/(?<![\d.,+-])([+-]?(?:\d[\d,]*\d|\d)(?:\.\d+)?)(\s*)(?:元(\s*\/\s*(?:月|小时))?|块钱)/g;
 const words:ReadonlyArray<readonly [string,RegExp]>=[
@@ -67,13 +72,25 @@ export function mentions(doc:Document,clause:Clause,places:Places){
   for (const hit of matched(doc,part,datePattern)){
     terms.push({type:'date',span:hit.span,value:chineseDate(hit.m[0])??''});
   }
+  const capAmounts=matched(doc,part,capAmountPattern);
+  const capSpans=capAmounts.map(hit=>hit.span);
   for (const hit of matched(doc,part,amountPattern)){
+    if (capSpans.some(span=>overlapping(span,hit.span))) continue;
     const suffix=hit.m[3]?.trim();
     const basis=suffix?.endsWith('小时')?'hourly':suffix?.endsWith('月')?'monthly':'unspecified';
     const raw=hit.m[1];
     const grouping=/^\d+(?:\.\d+)?$|^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
     const cents=grouping.test(raw)?parseMoney(raw):null;
     terms.push({type:'amount',value:basis,span:hit.span,data:cents??undefined});
+  }
+  for (const hit of matched(doc,part,capCuePattern)){
+    terms.push({type:'cap-cue',value:hit.m[0].includes('月')?'monthly':'unknown',span:hit.span});
+  }
+  for (const hit of capAmounts){
+    const raw=hit.m[1];
+    const grouping=/^\d+(?:\.\d+)?$|^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+    const cents=grouping.test(raw)?parseMoney(raw):null;
+    terms.push({type:'cap-amount',value:'monthly',span:hit.span,data:cents??undefined});
   }
   return [...areas,...terms].sort((a,b)=>a.span.start-b.span.start||b.span.end-a.span.end);
 }

@@ -1,0 +1,65 @@
+{
+  "area": "mist",
+  "mode": "full-time",
+  "group": "general",
+  "cycleFrom": "2026-06-01",
+  "cycleUntil": "2026-06-30",
+  "lines": [
+    {
+      "id": "L01",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-10",
+      "cents": 20000,
+      "order": 1
+    },
+    {
+      "id": "L02",
+      "component": "night-allowance",
+      "tag": "temp-night",
+      "serviceDate": "2026-06-12",
+      "cents": 12000,
+      "order": 2
+    },
+    {
+      "id": "L03",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-16",
+      "cents": 30000,
+      "order": 3
+    },
+    {
+      "id": "L04",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-20",
+      "cents": 15000,
+      "order": 4
+    },
+    {
+      "id": "L05",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-20",
+      "cents": 18000,
+      "order": 5
+    },
+    {
+      "id": "L06",
+      "component": "night-allowance",
+      "tag": "temp-night",
+      "serviceDate": "2026-06-22",
+      "cents": 9000,
+      "order": 6
+    },
+    {
+      "id": "L07",
+      "component": "overtime",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-25",
+      "cents": 26000,
+      "order": 7
+    }
+  ]
+}

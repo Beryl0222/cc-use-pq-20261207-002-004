@@ -81,7 +81,8 @@ function assess(labels:Label[],predicted:Candidate[]){
 
 export function score(snapshot:Snapshot,raw:unknown){
   const annotations=readCasebook(raw,snapshot);
-  const predictions=snapshot.facts.filter(activeFact).map(fact=>({fact,source:factLocation(fact)}));
+  const predictions=snapshot.facts.filter(fact=>activeFact(fact)&&fact.kind!=='allowance-rule')
+    .map(fact=>({fact,source:factLocation(fact)}));
   const scoped=predictions.filter(row=>annotations.examined.some(location=>contains(location,row.source)));
   const boundary=predictions.filter(row=>!scoped.includes(row)&&annotations.examined.some(location=>intersects(location,row.source)));
   const overall=assess(annotations.labels,scoped);

@@ -1,0 +1,33 @@
+{
+  "area": "yard",
+  "mode": "full-time",
+  "group": "general",
+  "cycleFrom": "2026-06-01",
+  "cycleUntil": "2026-06-30",
+  "lines": [
+    {
+      "id": "Y01",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-18",
+      "cents": 30000,
+      "order": 1
+    },
+    {
+      "id": "Y02",
+      "component": "night-allowance",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-24",
+      "cents": 30000,
+      "order": 2
+    },
+    {
+      "id": "Y03",
+      "component": "overtime",
+      "tag": "resident-night",
+      "serviceDate": "2026-06-26",
+      "cents": 15000,
+      "order": 3
+    }
+  ]
+}

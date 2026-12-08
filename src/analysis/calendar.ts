@@ -27,6 +27,7 @@ function candidate(fact:Fact,subject:Case,lineage:string[]){
   return lineage.includes(fact.scope.place)&&!fact.scope.omit.some(place=>lineage.includes(place))&&
     (fact.scope.mode==='all'||fact.scope.mode===subject.mode)&&
     (fact.scope.group==='general'||fact.scope.group===subject.group)&&
+    fact.kind!=='allowance-rule'&&
     (fact.kind==='component'||fact.basis===subject.basis);
 }
 

@@ -112,6 +112,7 @@ function classify(view:Indexed,lineage:string[],subject:Case,current:CurrentVers
   const discardedComponents=new Map<Component['component'],Alternatives<Component>['excluded']>();
   for (const [distance,area] of lineage.entries()){
     for (const fact of view.facts.get(area)??[]){
+      if (fact.kind==='allowance-rule') continue;
       const reason=restriction(fact,subject,view.places,current,view.reviewed);
       if (fact.kind==='rate'){
         if (subject.basis!==fact.basis) continue;

@@ -35,7 +35,7 @@ function selection(raw:unknown):ManifestSelection{
     batch:key(fields.batch,'核对批次'),
     documents:unique(array(fields.documents??[],0,150,v=>key(v,'来源编号')),v=>v),
     areas:unique(array(fields.areas??[],0,200,v=>key(v,'地区编号')),v=>v),
-    kinds:unique(array(fields.kinds??['rate','component'],1,2,v=>readEnum(v,['rate','component'],'事实类型')),v=>v),
+    kinds:unique(array(fields.kinds??['rate','component','allowance-rule'],1,3,v=>readEnum(v,['rate','component','allowance-rule'],'事实类型')),v=>v),
     maximum
   };
 }
@@ -43,7 +43,9 @@ function selection(raw:unknown):ManifestSelection{
 function manifestEntry(snapshot:Snapshot,fact:Fact):ManifestEntry{
   const period=fact.period!;
   const scope=[fact.scope.mode,fact.scope.group].join('/');
-  const label=fact.kind==='rate'?fact.basis+' '+(fact.cents/100).toFixed(2):fact.component+' '+fact.treatment;
+  const label=fact.kind==='rate'?fact.basis+' '+(fact.cents/100).toFixed(2):
+    fact.kind==='component'?fact.component+' '+fact.treatment:
+    fact.component+' 月限'+(fact.capCents/100).toFixed(2);
   return {
     id:fact.id,fingerprint:factFingerprint(snapshot,fact),document:fact.document,version:fact.version,
     role:fact.kind,summary:[label,scope,period.from,period.until??'持续'].join(' · '),

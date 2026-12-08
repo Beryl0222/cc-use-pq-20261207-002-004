@@ -14,7 +14,9 @@ function refMeaning(ref:SourceRef){
 }
 
 function signature(fact:Fact){
-  const semantic=fact.kind==='rate'?{basis:fact.basis,cents:fact.cents}:{component:fact.component,treatment:fact.treatment};
+  const semantic=fact.kind==='rate'?{basis:fact.basis,cents:fact.cents}:
+    fact.kind==='component'?{component:fact.component,treatment:fact.treatment}:
+    {component:fact.component,include:fact.include,exclude:fact.exclude,capCents:fact.capCents,capBasis:fact.capBasis};
   return hash({
     document:fact.document,version:fact.version,kind:fact.kind,modality:fact.modality,scope:fact.scope,
     period:fact.period,authority:fact.authority,semantic,roles:fact.references.map(refMeaning).map(hash).sort()

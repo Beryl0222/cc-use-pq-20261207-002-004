@@ -18,7 +18,9 @@ export function factsFor(snapshot:Snapshot){
     return {
       id,area:fact.scope.place,omit:fact.scope.omit,group:fact.scope.group,mode:fact.scope.mode,
       period:fact.period,modality:fact.modality,
-      semantic:fact.kind==='rate'?{basis:fact.basis,cents:fact.cents}:{component:fact.component,treatment:fact.treatment},
+      semantic:fact.kind==='rate'?{basis:fact.basis,cents:fact.cents}:
+        fact.kind==='component'?{component:fact.component,treatment:fact.treatment}:
+        {component:fact.component,include:fact.include,exclude:fact.exclude,capCents:fact.capCents,capBasis:fact.capBasis},
       review:approved.get(id)??null,evidence:fact.references.map(cite)
     };
   };

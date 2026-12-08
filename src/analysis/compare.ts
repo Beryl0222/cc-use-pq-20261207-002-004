@@ -14,7 +14,7 @@ export function readCases(raw:unknown){
 }
 
 function publicValue(fact:Fact){
-  return fact.kind==='rate'?fact.cents:fact.treatment;
+  return fact.kind==='rate'?fact.cents:fact.kind==='component'?fact.treatment:fact.capCents;
 }
 function values(result:Alternatives<Fact>){
   return [...new Set((result.conflicts.length?result.conflicts:result.chosen?[result.chosen]:[])

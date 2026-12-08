@@ -1,4 +1,4 @@
-import type {Basis,Clause,Component,Document,Extraction,Extra,Fact,Finding,Mention,Rate,SharedFact,SourceRef,Treatment} from '../model.js';
+import type {AllowanceRule,AllowanceTag,Basis,Clause,Component,Document,Extraction,Extra,Fact,Finding,Mention,Rate,SharedFact,SourceRef,Treatment} from '../model.js';
 import {Places} from '../core/corpus.js';
 import {hash,lex,span} from '../core/value.js';
 import {clauses,delimiters,maskRanges,quoted} from '../text/clauses.js';
@@ -104,6 +104,71 @@ function deriveComponents(doc:Document,clause:Clause,terms:Mention[],parent:Shar
   return result;
 }
 
+function allowanceTags(terms:Mention[]){
+  const include=new Set<AllowanceTag>();
+  const exclude=new Set<AllowanceTag>();
+  for (const term of terms){
+    if (term.type!=='condition'&&term.type!=='exception') continue;
+    const tag=term.value as AllowanceTag;
+    if (tag==='temp-night'||term.type==='exception') exclude.add(tag);
+    else include.add(tag);
+  }
+  return {include:[...include],exclude:[...exclude]};
+}
+
+function deriveAllowanceRules(doc:Document,clause:Clause,terms:Mention[],parent:SharedFact,issues:IssueSeed[]){
+  const named=outsideQuotes(components(doc,clause.range),quoted(doc.text,clause));
+  const capCues=terms.filter(t=>t.type==='cap-cue');
+  const capAmounts=terms.filter(t=>t.type==='cap-amount');
+  const conditions=terms.filter(t=>t.type==='condition');
+  const exceptions=terms.filter(t=>t.type==='exception'&&t.value==='temp-night');
+  if (!named.length||(!capCues.length&&!capAmounts.length&&!conditions.length)) return [];
+  const result:AllowanceRule[]=[];
+  const clauseRef=cite(doc,'clause',clause.range);
+  for (const item of named){
+    const refs:SourceRef[]=[cite(doc,'allowance',item.span)];
+    const {include,exclude}=allowanceTags([...conditions,...exceptions]);
+    for (const term of conditions) refs.push(cite(doc,'condition',term.span));
+    for (const term of exceptions) refs.push(cite(doc,'exception',term.span));
+    const within=(piece:Mention['span'])=>piece.start>=clause.range.start&&piece.end<=clause.range.end;
+    const cues=capCues.filter(c=>within(c.span));
+    const amounts=capAmounts.filter(c=>within(c.span));
+    if (exclude.length&&!include.length&&!cues.length&&!amounts.length) continue;
+    if (!cues.length&&!amounts.length){
+      issues.push({code:'cap-missing',explanation:'来件写有按上限计入，但未找到限额金额或计量周期的出处。',
+        refs:[...refs,clauseRef]});
+      continue;
+    }
+    if (cues.some(c=>c.value!=='monthly')){
+      issues.push({code:'cap-basis-mismatch',explanation:'限额的计量周期不能确认，按月限额不能换算成其他口径。',
+        refs:[...cues.map(c=>cite(doc,'cap-period',c.span)),clauseRef]});
+      continue;
+    }
+    if (!cues.length){
+      issues.push({code:'cap-basis-mismatch',explanation:'识别到限额金额，但缺少每月等计量周期表述。',
+        refs:[...amounts.map(a=>cite(doc,'cap',a.span)),clauseRef]});
+      continue;
+    }
+    if (amounts.length>1){
+      issues.push({code:'mixed-fact',explanation:'同一限额规则列出多个金额，无法唯一归属。',
+        refs:amounts.map(a=>cite(doc,'cap',a.span))});
+      continue;
+    }
+    if (!amounts.length||amounts[0].data===undefined){
+      issues.push({code:'cap-missing',explanation:'限额周期已写明，但限额金额缺失或无法解析。',
+        refs:[...cues.map(c=>cite(doc,'cap-period',c.span)),clauseRef]});
+      continue;
+    }
+    for (const cue of cues) refs.push(cite(doc,'cap-period',cue.span));
+    refs.push(cite(doc,'cap',amounts[0].span));
+    const data=withRefs(parent,refs);
+    const fields={...data,kind:'allowance-rule' as const,component:item.value as Extra,
+      include,exclude,capCents:amounts[0].data!,capBasis:'monthly' as const};
+    result.push({...fields,id:factId(fields)});
+  }
+  return result;
+}
+
 function structural(doc:Document,clause:Clause):IssueSeed[]{
   const unpaired=delimiters(doc.text,clause.range).filter(item=>!item.opening||!item.closing);
   return unpaired.length?[{
@@ -122,6 +187,32 @@ function onlyContext(doc:Document,clause:Clause,terms:Mention[]) {
 function finding(doc:Document,clause:Clause,seed:IssueSeed):Finding{
   const evidence=seed.refs.length?seed.refs:[cite(doc,'clause',clause.range)];
   return {code:seed.code,document:doc.id,version:doc.version,clause:clause.number,explanation:seed.explanation,evidence};
+}
+
+function mergeRuleExceptions(doc:Document,rows:Clause[],rules:AllowanceRule[],extractions:Fact[],places:Places):AllowanceRule[]{
+  const components=extractions.filter((f):f is Component=>f.kind==='component'&&f.treatment==='excluded');
+  return rules.map(rule=>{
+    const own=rows.find(c=>c.number===rule.clause);
+    if (!own) return rule;
+    const related=components.filter(fact=>{
+      if (fact.component!==rule.component||fact.scope.place!==rule.scope.place) return false;
+      const target=rows.find(c=>c.number===fact.clause);
+      return target!==undefined&&target.section===own.section&&target.paragraph===own.paragraph;
+    });
+    const additions:SourceRef[]=[];
+    const exclude=new Set(rule.exclude);
+    for (const fact of related){
+      const sentence=rows.find(c=>c.number===fact.clause)!;
+      const cues=mentions(doc,sentence,places).filter(t=>t.type==='exception'&&t.value==='temp-night');
+      if (cues.length){
+        exclude.add('temp-night');
+        for (const cue of cues) additions.push(cite(doc,'exception',cue.span));
+      }
+    }
+    if (!additions.length) return rule;
+    const fields:AllowanceRule={...rule,references:withRefs(rule,additions).references,exclude:[...exclude]};
+    return {...fields,id:factId(fields)};
+  });
 }
 
 export function extract(doc:Document,places:Places):Extraction{
@@ -155,7 +246,10 @@ export function extract(doc:Document,places:Places):Extraction{
         references:[...view.references,cite(doc,'clause',clause.range)]
       };
       const rates=deriveRates(doc,clause,visible,main,seeds);
-      const treatments=deriveComponents(doc,clause,visible,main,seeds);
+      const allowanceRules=deriveAllowanceRules(doc,clause,visible,main,seeds);
+      const cappedComponents=new Set(allowanceRules.map(rule=>rule.component));
+      const treatments=deriveComponents(doc,clause,visible,main,seeds)
+        .filter(fact=>!cappedComponents.has(fact.component));
       if (treatments.length&&/仅适用于月|仅适用于小时|仅在月标准|仅在小时标准/.test(clause.range.text)){
         seeds.push({code:'unparsed-exception',explanation:'待遇规则带有单位限定，暂不能确定其适用范围。',
           refs:[cite(doc,'exception',clause.range)]});
@@ -164,17 +258,25 @@ export function extract(doc:Document,places:Places):Extraction{
         const clipped=quotations.map(q=>cite(doc,'clause',q));
         seeds.push({code:'noncanonical-source',explanation:'原文转引的内容单列供回查。',refs:clipped});
       }
-      if ((rates.length||treatments.length)&&main.modality==='active'&&!main.period){
+      if ((rates.length||treatments.length||allowanceRules.length)&&main.modality==='active'&&!main.period){
         seeds.push({code:'date-invalid',explanation:'正式条款缺少明确生效日期。',refs:[cite(doc,'clause',clause.range)]});
       }
-      if ((rates.length||treatments.length)&&view.invalid&&!view.reasons.length){
+      if ((rates.length||treatments.length||allowanceRules.length)&&view.invalid&&!view.reasons.length){
         seeds.push({code:'ambiguous-boundary',explanation:'本段继承了未能确认的标题或前置条款。',refs:view.references});
       }
       if (!view.invalid&&!seeds.some(s=>s.code!=='noncanonical-source')){
-        facts.push(...rates,...treatments);
+        facts.push(...rates,...treatments,...allowanceRules);
       }
     }
     issues.push(...seeds.map(seed=>finding(doc,clause,seed)));
+  }
+  const originalRules=facts.filter((f):f is AllowanceRule=>f.kind==='allowance-rule');
+  const mergedRules=mergeRuleExceptions(doc,rows,originalRules,facts,places);
+  if (mergedRules.some((rule,i)=>rule.id!==originalRules[i].id)){
+    const ruleIds=new Set(originalRules.map(rule=>rule.id));
+    const merged=facts.filter(fact=>!ruleIds.has(fact.id));
+    facts.length=0;
+    facts.push(...merged,...mergedRules);
   }
   return {source:doc,clauses:rows,facts,issues};
 }
